@@ -1,0 +1,39 @@
+<div calss="container-fluid mt-4">
+    <h2>Gestión de Habitaciones</h2>
+
+    <button class="btn btn-success mb-3">
+        <i class="fa faplus"></i>Nueva habitación
+    </button>
+
+    <table class="table table-hover border">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Número</th>
+                <th>Tipo</th>
+                <th>Precio</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (hab of habitaciones; track hab.id; let i = $index){
+                <tr>
+                    <td>{{i + 1}}</td>
+                    <td>{{hab.numero}}</td>
+                    <td>{{hab.tipo}}</td>
+                    <td>{{hab.precio | currency }}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm">Editar</button>
+                    </td>
+                </tr>
+            } @empty {
+                <tr>
+                    <td colspan="5" class="text-center">No hay hebitaciones registrdas</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
+
+

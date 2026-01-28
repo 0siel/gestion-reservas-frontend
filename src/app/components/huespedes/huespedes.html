@@ -1,0 +1,163 @@
+<div class="container-fluid mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-primary fw-bold">Gestión de Huéspedes</h2>
+    <button class="btn btn-success shadow-sm" (click)="toggleForm()">
+      <i class="fa fa-plus-circle me-2"></i>Registrar Huésped
+    </button>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover table-striped mb-0">
+        <thead class="table-dark">
+          <tr class="text-center">
+            <th scope="col">#</th>
+            <th scope="col">Nombre Completo</th>
+            <th scope="col">Email</th>
+            <th scope="col">Teléfono</th>
+            <th scope="col">Documento</th>
+            <th scope="col">Nacionalidad</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+  <tr
+    *ngFor="let huesped of listadoHuespedes; let i = index"
+    class="text-center align-middle"
+  >
+    <th scope="row">{{ i + 1 }}</th>
+
+    <td class="fw-semibold">
+      {{ huesped.nombre }}
+      {{ huesped.apellidoPaterno }}
+      {{ huesped.apellidoMaterno }}
+    </td>
+
+    <td>{{ huesped.email }}</td>
+
+    <td>{{ huesped.telefono }}</td>
+
+    <td>
+      <span class="badge bg-secondary">
+        {{ huesped.documento }}
+      </span>
+    </td>
+
+    <td>{{ huesped.nacionalidad }}</td>
+
+    <td>
+      <button *ngIf="showActions"
+        class="btn btn-warning btn-sm me-1 ms-1 shadow-sm"
+        (click)="editHuesped(huesped)"
+        title="Editar"
+      >
+        <i class="fas fa-edit"></i>
+        <span class="d-none d-md-inline ms-1">Editar</span>
+      </button>
+
+      <button *ngIf="showActions"
+        class="btn btn-danger btn-sm shadow-sm"
+        (click)="deleteHuesped(huesped.id)"
+        title="Eliminar"
+      >
+        <i class="fas fa-trash"></i>
+        <span class="d-none d-md-inline ms-1">Eliminar</span>
+      </button>
+    </td>
+  </tr>
+
+  <!-- Mensaje cuando no hay datos -->
+  <tr *ngIf="listadoHuespedes.length === 0">
+    <td colspan="7" class="text-center py-5 text-muted">
+      No hay huéspedes registrados.
+    </td>
+  </tr>
+</tbody>
+
+      </table>
+    </div>
+  </div>
+
+  <div class="modal fade" #huespedModalRef tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold">
+            <i class="fa me-2" [ngClass]="isEditing ? 'fa-user-edit' : 'fa-user-plus'"></i>
+            {{ modalText }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form [formGroup]="huespedForm" (ngSubmit)="onSubmit()">
+            
+            <div class="row">
+              <div class="col-md-12 mb-3">
+                <label for="nombre" class="form-label fw-bold">Nombre(s)</label>
+                <input id="nombre" class="form-control" formControlName="nombre" placeholder="Ej. Osiel Alejandro" />
+                @if (huespedForm.get('nombre')?.invalid && huespedForm.get('nombre')?.touched) {
+                  <small class="text-danger">El nombre es obligatorio (solo letras).</small>
+                }
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="apellidoPaterno" class="form-label fw-bold">Apellido Paterno</label>
+                <input id="apellidoPaterno" class="form-control" formControlName="apellidoPaterno" placeholder="Ej. Rubio" />
+                @if (huespedForm.get('apellidoPaterno')?.invalid && huespedForm.get('apellidoPaterno')?.touched) {
+                  <small class="text-danger">El apellido paterno es obligatorio.</small>
+                }
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="apellidoMaterno" class="form-label fw-bold">Apellido Materno</label>
+                <input id="apellidoMaterno" class="form-control" formControlName="apellidoMaterno" placeholder="Ej. Suárez" />
+                @if (huespedForm.get('apellidoMaterno')?.invalid && huespedForm.get('apellidoMaterno')?.touched) {
+                  <small class="text-danger">El apellido materno es obligatorio.</small>
+                }
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-7 mb-3">
+                <label for="email" class="form-label fw-bold">Correo Electrónico</label>
+                <input id="email" type="email" class="form-control" formControlName="email" placeholder="ejemplo@correo.com" />
+                @if (huespedForm.get('email')?.invalid && huespedForm.get('email')?.touched) {
+                  <small class="text-danger">Ingrese un email válido.</small>
+                }
+              </div>
+              <div class="col-md-5 mb-3">
+                <label for="telefono" class="form-label fw-bold">Teléfono</label>
+                <input id="telefono" class="form-control" formControlName="telefono" placeholder="10 dígitos" maxlength="10" />
+                @if (huespedForm.get('telefono')?.invalid && huespedForm.get('telefono')?.touched) {
+                  <small class="text-danger">Se requieren 10 números.</small>
+                }
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="documento" class="form-label fw-bold">Documento (ID)</label>
+                <input id="documento" class="form-control" formControlName="documento" placeholder="Número de identificación" />
+                @if (huespedForm.get('documento')?.invalid && huespedForm.get('documento')?.touched) {
+                  <small class="text-danger">El documento es obligatorio.</small>
+                }
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="nacionalidad" class="form-label fw-bold">Nacionalidad</label>
+                <input id="nacionalidad" class="form-control" formControlName="nacionalidad" placeholder="Ej. Mexicana" />
+                @if (huespedForm.get('nacionalidad')?.invalid && huespedForm.get('nacionalidad')?.touched) {
+                  <small class="text-danger">La nacionalidad es requerida.</small>
+                }
+              </div>
+            </div>
+
+            <div class="d-grid gap-2 mt-4">
+              <button type="submit" class="btn btn-primary btn-lg shadow-sm" [disabled]="huespedForm.invalid">
+                <i class="fa fa-save me-2"></i>{{ isEditing ? 'Actualizar Datos' : 'Registrar Huésped' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
